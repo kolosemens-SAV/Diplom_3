@@ -1,5 +1,4 @@
 import allure
-from selenium.webdriver.common.action_chains import ActionChains
 
 from pages.base_page import BasePage
 from locators.main_page_locators import MainPageLocators
@@ -38,35 +37,13 @@ class MainPage(BasePage):
 
     @allure.step("Добавление ингредиента в заказ перетаскиванием")
     def add_ingredient(self):
-        source = self.find_element(MainPageLocators.INGREDIENT_ITEM)
-        target = self.find_element(MainPageLocators.CONSTRUCTOR_DROP_ZONE)
-
-        if self.driver.name == "firefox":
-            # Firefox не доставляет HTML5 drop через ActionChains —
-            # эмулируем события drag-and-drop вручную через JS.
-            self.driver.execute_script(
-                """
-                const source = arguments[0];
-                const target = arguments[1];
-                const dataTransfer = new DataTransfer();
-
-                const dragStart = new DragEvent('dragstart', {bubbles: true, cancelable: true, dataTransfer});
-                source.dispatchEvent(dragStart);
-
-                const dragEnter = new DragEvent('dragenter', {bubbles: true, cancelable: true, dataTransfer});
-                target.dispatchEvent(dragEnter);
-
-                const dragOver = new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer});
-                target.dispatchEvent(dragOver);
-
-                const drop = new DragEvent('drop', {bubbles: true, cancelable: true, dataTransfer});
-                target.dispatchEvent(drop);
-
-                const dragEnd = new DragEvent('dragend', {bubbles: true, cancelable: true, dataTransfer});
-                source.dispatchEvent(dragEnd);
-                """,
-                source,
-                target,
+        if self.get_browser_name() == "firefox":
+            self.drag_and_drop_js(
+                MainPageLocators.INGREDIENT_ITEM,
+                MainPageLocators.CONSTRUCTOR_DROP_ZONE,
             )
         else:
-            ActionChains(self.driver).drag_and_drop(source, target).perform()
+            self.drag_and_drop(
+                MainPageLocators.INGREDIENT_ITEM,
+                MainPageLocators.CONSTRUCTOR_DROP_ZONE,
+            )

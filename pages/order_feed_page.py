@@ -1,5 +1,3 @@
-import time
-
 import allure
 
 from pages.base_page import BasePage
@@ -17,8 +15,8 @@ class OrderFeedPage(BasePage):
 
     @allure.step("Получение списка номеров заказов в работе")
     def get_in_progress_order_numbers(self):
-        elements = self.driver.find_elements(
-            *OrderFeedPageLocators.IN_PROGRESS_ORDER_NUMBER
+        elements = self.find_elements(
+            OrderFeedPageLocators.IN_PROGRESS_ORDER_NUMBER
         )
         return [el.text.strip() for el in elements if el.text.strip()]
 
@@ -28,12 +26,9 @@ class OrderFeedPage(BasePage):
         return any(str(order_number) in number for number in numbers)
 
     @allure.step("Ожидание появления номера заказа в разделе «В работе»")
-    def wait_for_order_in_progress(self, order_number, timeout=20, poll=3):
-        end = time.time() + timeout
-        while time.time() < end:
-            numbers = self.get_in_progress_order_numbers()
-            if any(str(order_number) in number for number in numbers):
-                return True
-            self.driver.refresh()
-            time.sleep(poll)
-        return False
+    def wait_for_order_in_progress(self, order_number, timeout=20, poll_frequency=3):
+        return self.wait_until_with_refresh(
+            lambda: self.is_order_in_progress(order_number),
+            timeout=timeout,
+            poll_frequency=poll_frequency,
+        )
