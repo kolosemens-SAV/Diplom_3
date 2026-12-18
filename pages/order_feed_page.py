@@ -1,0 +1,34 @@
+import allure
+
+from pages.base_page import BasePage
+from locators.order_feed_page_locators import OrderFeedPageLocators
+
+
+class OrderFeedPage(BasePage):
+    @allure.step("Получение счётчика «Выполнено за всё время»")
+    def get_total_orders_count(self):
+        return int(self.get_text(OrderFeedPageLocators.TOTAL_ORDERS_COUNTER))
+
+    @allure.step("Получение счётчика «Выполнено за сегодня»")
+    def get_today_orders_count(self):
+        return int(self.get_text(OrderFeedPageLocators.TODAY_ORDERS_COUNTER))
+
+    @allure.step("Получение списка номеров заказов в работе")
+    def get_in_progress_order_numbers(self):
+        elements = self.find_elements(
+            OrderFeedPageLocators.IN_PROGRESS_ORDER_NUMBER
+        )
+        return [el.text.strip() for el in elements if el.text.strip()]
+
+    @allure.step("Проверка, что номер заказа есть в разделе «В работе»")
+    def is_order_in_progress(self, order_number):
+        numbers = self.get_in_progress_order_numbers()
+        return any(str(order_number) in number for number in numbers)
+
+    @allure.step("Ожидание появления номера заказа в разделе «В работе»")
+    def wait_for_order_in_progress(self, order_number, timeout=20, poll_frequency=3):
+        return self.wait_until_with_refresh(
+            lambda: self.is_order_in_progress(order_number),
+            timeout=timeout,
+            poll_frequency=poll_frequency,
+        )
